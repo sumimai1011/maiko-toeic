@@ -518,6 +518,14 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 .extraInfo{margin-top:10px;font-size:12px;color:var(--muted)}
 .cardNote{white-space:pre-line;display:block;}
 .reviewFocus{color:#c52232;font-weight:700;}
+
+/* 2026-11-29: compact mnemonic images and scrollable card text. */
+#example{flex-shrink:0;overflow-wrap:anywhere}
+.toeicStudyContent{min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.toeicStudyContent img.toeicMnemonic{max-width:70%!important;max-height:min(22dvh,190px)!important;object-fit:contain!important;width:auto!important;height:auto!important;flex-shrink:1!important}
+.toeicStudyActions{flex-shrink:0!important;position:relative!important;z-index:2}
+.toeicStudyShell{min-height:0!important}
+
 </style>
 </head>
 <body>
@@ -1039,6 +1047,7 @@ function showCard(){
   exampleEl.style.lineHeight="1.4";
   exampleEl.style.marginTop=x.example ? "8px" : "";
   exampleEl.style.overflowWrap="anywhere";
+  requestAnimationFrame(fitToeicStudyCard);
 
   const exampleText=x.example||"";
   const highlights=reviewTerms(x,exampleText);
@@ -1269,6 +1278,84 @@ for(const [id,front,fields] of [["s84", "look into", {"example": "※ 「問題�
  const card=BASE.find(c=>c.id===id && c.front===front);
  if(card)Object.assign(card,fields);
 }
+
+
+function fitToeicStudyCard(){
+ const ex=$("example");
+ if(!ex||!ex.getClientRects().length)return;
+ const buttons=[...document.querySelectorAll("button")].filter(b=>b.getClientRects().length&&(/まだ|覚えた/.test(b.textContent||"")));
+ const miss=buttons.find(b=>(b.textContent||"").includes("まだ"));
+ const got=buttons.find(b=>(b.textContent||"").includes("覚えた"));
+ if(!miss||!got)return;
+ let actions=miss.parentElement;
+ while(actions&&!actions.contains(got))actions=actions.parentElement;
+ if(!actions)return;
+ let shell=ex.parentElement;
+ while(shell&&!shell.contains(actions))shell=shell.parentElement;
+ if(!shell||shell===document.body)return;
+ // Keep all card content together, but outside the answer buttons.
+ let content=ex;
+ while(content.parentElement!==shell)content=content.parentElement;
+ let actionBranch=actions;
+ while(actionBranch.parentElement!==shell)actionBranch=actionBranch.parentElement;
+ if(content===actionBranch)return;
+ shell.classList.add("toeicStudyShell");
+ actionBranch.classList.add("toeicStudyActions");
+ content.classList.add("toeicStudyContent");
+ // If the example itself is a direct child, wrap the preceding content siblings.
+ if(content===ex){
+  let wrap=shell.querySelector(":scope > .toeicStudyWrapped");
+  if(!wrap){
+   wrap=document.createElement("div");
+   wrap.className="toeicStudyWrapped toeicStudyContent";
+   const before=[...shell.children].filter(el=>el!==actionBranch&&(el===ex||Boolean(el.compareDocumentPosition(ex)&Node.DOCUMENT_POSITION_FOLLOWING)));
+   shell.insertBefore(wrap,before[0]||actionBranch);
+   for(const el of before)wrap.appendChild(el);
+  }
+  ex.classList.remove("toeicStudyContent");
+  content=wrap;
+ }
+ for(const img of shell.querySelectorAll("img")){
+  if(!actionBranch.contains(img)){
+   img.classList.add("toeicMnemonic");
+   // Scale relative to its established display width, preserving aspect ratio.
+   if(!img.dataset.toeicSized&&img.getBoundingClientRect().width>0){
+    img.dataset.toeicSized="1";
+    img.style.setProperty("max-width",Math.floor(img.getBoundingClientRect().width*.7)+"px","important");
+   }
+  }
+ }
+ // Calculate available space using the action buttons' actual top edge.
+ // Avoid changing the shell or button placement.
+ const c=content.getBoundingClientRect(),a=actionBranch.getBoundingClientRect();
+ const available=Math.floor(a.top-c.top-12);
+ if(available>60){
+  content.style.setProperty("max-height",available+"px","important");
+  content.style.setProperty("overflow-y","auto","important");
+ }
+ content.scrollTop=0;
+}
+window.addEventListener("resize",()=>requestAnimationFrame(fitToeicStudyCard));
+
+
+const TOEIC_UI_RELEASE="20261129-layout-03";
+async function checkToeicUiRelease(){
+ try{
+  const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
+  if(!response.ok)return;
+  const info=await response.json();
+  if(!info.version||info.version===TOEIC_UI_RELEASE)return;
+  // One attempted refresh per version per running page; avoid a reload loop
+  // if the server/CDN has not yet finished publishing the HTML.
+  if(sessionStorage.getItem("toeic_ui_refresh_attempt")===info.version)return;
+  sessionStorage.setItem("toeic_ui_refresh_attempt",info.version);
+  const url=new URL(location.href);
+  url.searchParams.set("ui",info.version);
+  location.replace(url.href);
+ }catch(e){}
+}
+window.addEventListener("pageshow",checkToeicUiRelease);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkToeicUiRelease();});
 
 renderHome();
 
