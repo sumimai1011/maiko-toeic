@@ -13,7 +13,8 @@ def norm(x):
  return re.sub(r"[\s③④]","",unicodedata.normalize("NFKC",x).casefold().replace("〇","○").replace("～","~"))
 def get(front):
  n=norm(front)
- found=[c for c in cards if norm(c["front"])==n]
+ found=[c for c in cards if c["front"]==front]
+ if not found: found=[c for c in cards if norm(c["front"])==n]
  if not found and "self" in n: found=[c for c in cards if c["id"]=="mnemonic_20261126_3"]
  if not found and n.startswith("接続詞"): found=[c for c in cards if "接続詞" in c["front"] and "be" in c["front"].lower()]
  if not found and n.startswith("how+"): found=[c for c in cards if c["front"].lower().startswith("how") and "形容詞" in c["front"]]
