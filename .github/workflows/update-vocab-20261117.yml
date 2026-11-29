@@ -26,3 +26,5 @@ jobs:
           git add index.html
           git commit -m "Apply 12 reviewed cards and deck-wide red highlights"
           git push
+
+# Retry with exact spelling disambiguation.
