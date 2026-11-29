@@ -14,17 +14,17 @@ jobs:
         with:
           persist-credentials: true
       - name: Apply approved review edits and validate
-        run: python3 scripts/adjust_example_position_20261129.py
+        run: python3 scripts/fit_image_cards_20261129.py
       - name: Commit updated index.html
         run: |
-          if git diff --quiet -- index.html; then
+          if git diff --quiet -- index.html && test -z "$(git status --porcelain -- ui-version.json)"; then
             echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Adjust example spacing to 8px"
+          git add index.html ui-version.json
+          git commit -m "Fix image card layout and standalone version checks"
           git push
 
 # Retry with exact spelling disambiguation.
