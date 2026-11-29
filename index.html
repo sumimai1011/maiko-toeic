@@ -526,6 +526,14 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 .toeicStudyActions{flex-shrink:0!important;position:relative!important;z-index:2}
 .toeicStudyShell{min-height:0!important}
 
+
+/* Stable study layout: answer scrolls independently of fixed rating controls. */
+#card .answerRow{display:flex!important;flex-direction:column!important;min-height:0!important;flex:1 1 auto!important;position:relative!important;overflow:hidden!important}
+#card .answer{position:relative!important;inset:auto!important;transform:none!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;display:block!important;-webkit-overflow-scrolling:touch;padding-bottom:12px!important;box-sizing:border-box!important}
+#card #rates{position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;margin-top:8px!important;z-index:2}
+#card #memoimg{max-width:70%!important;max-height:min(22dvh,190px)!important;width:auto!important;height:auto!important;object-fit:contain!important}
+#card #example{font-size:21.6px!important;line-height:1.4!important;margin-top:8px!important;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -564,7 +572,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
     </div>
     <div id="extraInfo" class="extraInfo"></div>
   </div>
-  <div class="note"><span id="registered">0</span>カード登録済み</div>
+  <div class="note"><span id="registered">0</span>カード登録済み</div><button id="toeicRefresh" type="button" style="font-size:12px;background:transparent;border:0;color:var(--muted);padding:8px">最新版に更新</button>
 </div>
 <div class="menu">
   <button id="showAll" class="m1">カード一覧</button>
@@ -1047,7 +1055,7 @@ function showCard(){
   exampleEl.style.lineHeight="1.4";
   exampleEl.style.marginTop=x.example ? "8px" : "";
   exampleEl.style.overflowWrap="anywhere";
-  requestAnimationFrame(fitToeicStudyCard);
+
 
   const exampleText=x.example||"";
   const highlights=reviewTerms(x,exampleText);
@@ -1335,10 +1343,10 @@ function fitToeicStudyCard(){
  }
  content.scrollTop=0;
 }
-window.addEventListener("resize",()=>requestAnimationFrame(fitToeicStudyCard));
 
 
-const TOEIC_UI_RELEASE="20261129-layout-03";
+
+const TOEIC_UI_RELEASE="20261129-layout-04";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
@@ -1356,6 +1364,12 @@ async function checkToeicUiRelease(){
 }
 window.addEventListener("pageshow",checkToeicUiRelease);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkToeicUiRelease();});
+
+$("toeicRefresh").addEventListener("click",()=>{
+ const url=new URL(location.href);
+ url.searchParams.set("ui",Date.now().toString());
+ location.replace(url.href);
+});
 
 renderHome();
 
