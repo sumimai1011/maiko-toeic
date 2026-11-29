@@ -1038,7 +1038,7 @@ function showCard(){
   while(cursor<exampleText.length){
     let best=-1,word="";
     for(const term of highlights){
-      const at=exampleText.toLowerCase().indexOf(term.toLowerCase(),cursor);
+      const at=reviewMatchAt(exampleText,term,cursor);
       if(at>=0&&(best<0||at<best||(at===best&&term.length>word.length))){best=at;word=exampleText.slice(at,at+term.length);}
     }
     if(best<0){exampleEl.appendChild(document.createTextNode(exampleText.slice(cursor)));break;}
@@ -1180,7 +1180,7 @@ for(const [id,oldFront,newFront,fields] of [["s7", "represent", "represent", {"f
 
 // Approved second review batch; preserve original IDs and stored history.
 for(const [id,oldFront,fields] of [["mnemonic_20261126_3", "③主語＋動詞＋○○self：自ら～する", {"front": "S ＋ V ＋ 〇〇self", "meaning": "自分で～する（再帰代名詞）", "example": "He repaired the car himself.", "note": "", "reviewHighlights": ["himself"]}], ["note_20261126_evening_01", "cause + 名詞", {"front": "cause delays", "meaning": "cause ＋ 名詞\n～を引き起こす", "example": "Heavy rain may cause delays.", "note": "", "reviewHighlights": ["cause delays"]}], ["note_20261126_evening_09", "接続詞 + S + be動詞", {"front": "When using this device, be careful.", "meaning": "接続詞の後ろのSが主節のSと同じ場合、S＋be動詞を省略できる。", "example": "省略前\nWhen you are using this device, be careful.\n省略後\nWhen using this device, be careful.", "note": "", "reviewHighlights": ["you are"]}], ["note_20261126_evening_10", "how + 形容詞／副詞 + S + V", {"front": "how quickly the team responded", "meaning": "how ＋ 形容詞／副詞 ＋ S ＋ V\nどれほど～なのか", "example": "I know how quickly he works.（副詞）\nI know how busy he is.（形容詞）", "note": "", "reviewHighlights": ["how quickly", "how busy"]}], ["s394", "recognition", {"front": "recognition", "meaning": "認識、表彰", "example": "She received recognition for her outstanding work.", "note": "", "reviewHighlights": ["recognition"]}], ["s11", "practices", {"front": "practices", "meaning": "慣行、実践", "example": "We follow standard business practices.\nThe company promotes safe working practices.", "note": "", "reviewHighlights": ["practices"]}], ["note_20261128_05", "still と yet の位置の違い", {"front": "still と yet", "meaning": "", "example": "He still has not decided.\nHe has not decided yet.\nHe has not yet decided.", "note": "", "reviewHighlights": ["still", "yet"]}], ["note_20261125_03", "have since been", {"front": "have since been ＋ P.P.", "meaning": "それ以来ずっと～されている", "example": "The building has since been used as a museum.", "note": "", "reviewHighlights": ["has since been used"]}], ["s145", "implication", {"front": "implication", "meaning": "影響、含意", "example": "The decision has serious implications for our business.\nI understood the implication of his words.", "note": "", "reviewHighlights": ["implications", "implication"]}], ["s384", "engagement", {"front": "engagement", "meaning": "約束、予定", "example": "I have a prior engagement.", "note": "prior engagement：先約", "reviewHighlights": ["prior engagement"]}], ["s497", "handout", {"front": "handout", "meaning": "配布資料", "example": "Please read the handout before the meeting.", "note": "", "reviewHighlights": ["handout"]}]]){
- const card=BASE.find(c=>c.id===id && (c.front===oldFront||c.front===fields.front));
+ const card=BASE.find(c=>c.id===id && (c.front===oldFront||c.front===fields.front)) || (BASE.filter(c=>c.id===id).length===1?BASE.find(c=>c.id===id):null);
  if(!card)throw new Error("Missing review card "+oldFront);
  Object.assign(card,fields);
 }
@@ -1189,6 +1189,19 @@ for(const [id,oldFront,fields] of [["mnemonic_20261126_3", "③主語＋動詞�
  if(i>=0)BASE.splice(i,1);
 }
 
+
+
+function reviewMatchAt(text,term,start){
+ const lower=text.toLowerCase(),needle=term.toLowerCase();
+ if(!needle)return -1;
+ const letter=c=>!!c&&/[a-z]/i.test(c);
+ let i=lower.indexOf(needle,start);
+ while(i>=0){
+  if(!(letter(needle[0])&&letter(lower[i-1]))&&!(letter(needle[needle.length-1])&&letter(lower[i+needle.length])))return i;
+  i=lower.indexOf(needle,i+1);
+ }
+ return -1;
+}
 
 function reviewTerms(x, text){
  const explicit=(x.reviewHighlights||[]).filter(Boolean);
@@ -1233,7 +1246,7 @@ function reviewEmphasis(value,terms){
   let best=-1,term="";
   for(const t of terms){
    if(!t)continue;
-   const pos=rest.toLowerCase().indexOf(t.toLowerCase());
+   const pos=reviewMatchAt(rest,t,0);
    if(pos>=0&&(best<0||pos<best||(pos===best&&t.length>term.length))){best=pos;term=t;}
   }
   if(best<0){out+=esc(rest);break;}
@@ -1241,6 +1254,12 @@ function reviewEmphasis(value,terms){
   rest=rest.slice(best+term.length);
  }
  return out;
+}
+
+// Manually specified focus for the five examples that needed it.
+for(const [id,front,fields] of [["s84", "look into", {"example": "※ 「問題・事情などを詳しく調べる」の意味。\nWe will look into the issue.", "reviewHighlights": ["look into"]}], ["s180", "object", {"example": "She liked the red bag.", "reviewHighlights": ["the red bag"]}], ["s299", "S + V, ~ing ...", {"example": "※ ～ing 部分が副詞的に主節を説明\nShe sat at her desk, reading a report.", "reviewHighlights": ["reading a report"]}], ["s314", "most likely", {"example": "※副詞\nThe flight will most likely be delayed.", "reviewHighlights": ["most likely"]}], ["s330", "only to do", {"example": "※ 前の行動の結果が期待外れ・意外だったことを表すことが多い。\nHe rushed to the station, only to miss the train.", "reviewHighlights": ["only to miss the train"]}]]){
+ const card=BASE.find(c=>c.id===id && c.front===front);
+ if(card)Object.assign(card,fields);
 }
 
 renderHome();
