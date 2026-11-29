@@ -533,7 +533,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 #card #rates{position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;margin-top:8px!important;z-index:2}
 #card #memoimg{max-width:70%!important;max-height:min(22dvh,190px)!important;width:auto!important;height:auto!important;object-fit:contain!important}
 #card #example{font-size:21.6px!important;line-height:1.4!important;margin-top:8px!important;overflow-wrap:anywhere}
-#card .answer:not(:has(#memoimg:not([hidden]):not([style*="display: none"]):not([style*="display:none"])[src]:not([src=""]))) #example{margin-top:14px!important}
+#card .answer:not(:has(#memoimg:not([hidden]):not([style*="display: none"]):not([style*="display:none"])[src]:not([src=""]))) #example{margin-top:16px!important}
 #card #example:empty{margin-top:0!important}
 
 </style>
@@ -1056,7 +1056,7 @@ function showCard(){
   if(Number.isFinite(originalExampleSize))exampleEl.style.fontSize=(originalExampleSize*1.8)+"px";
   exampleEl.style.lineHeight="1.4";
   exampleEl.style.marginTop=x.example ? "8px" : "";
-  requestAnimationFrame(()=>{const img=$("memoimg");const visible=img&&img.getClientRects().length>0&&getComputedStyle(img).visibility!=="hidden"&&img.getAttribute("src");exampleEl.style.setProperty("margin-top",x.example?(visible?"8px":"14px"):"0px","important");});
+  requestAnimationFrame(()=>{const img=$("memoimg");const visible=img&&img.getClientRects().length>0&&getComputedStyle(img).visibility!=="hidden"&&img.getAttribute("src");exampleEl.style.setProperty("margin-top",x.example?(visible?"8px":"16px"):"0px","important");});
   exampleEl.style.overflowWrap="anywhere";
 
 
@@ -1349,7 +1349,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261129-layout-08";
+const TOEIC_UI_RELEASE="20261129-layout-09";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
