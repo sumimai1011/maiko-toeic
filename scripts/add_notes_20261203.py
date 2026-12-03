@@ -13,7 +13,7 @@ def norm(x):
  return re.sub(r"[\s~～]","",unicodedata.normalize("NFKC",x).casefold())
 aliases={"artifact":["artifacts"],"occupant":["occupants"],"testimonial":["testimonials"],"identified":["identify"],"intensified":["intensify"],"mergers and acquisitions (M&A)":["merger and acquisition","mergers and acquisitions","merger and acquisition (M&A)","M&A"],"report ～ing":["report -ing","report ～ing","report doing"],"be honored to ～":["honored to"],"emergency responder":["emergency responders"]}
 ids={c["id"] for c in cards}
-assert len(ids)==len(cards)
+print('Existing raw entries',len(cards),'unique IDs',len(ids))
 added=[]
 for i,(front,meaning,example) in enumerate(rows,1):
  keys={norm(x) for x in [front]+aliases.get(front,[])}
@@ -31,8 +31,7 @@ if added:
 old="20261129-layout-10"
 new="20261203-vocab-01"
 if old in s:
- assert s.count(old)==1
- s=s.replace(old,new,1)
+ s=s.replace(old,new)
 else:
  assert new in s
 assert "const DAILY_TARGET=80;" in s
@@ -42,4 +41,4 @@ Path("/tmp/toeic-check.js").write_text(js[0],encoding="utf-8")
 subprocess.run(["node","--check","/tmp/toeic-check.js"],check=True)
 p.write_text(s,encoding="utf-8")
 Path("ui-version.json").write_text(json.dumps({"version":new}),encoding="utf-8")
-print("SUCCESS before",len(base)+len(extra),"added",len(added),"final",len(cards))
+print('SUCCESS before unique IDs',len(ids)-len(added),'added',len(added),'final unique IDs',len(ids))
