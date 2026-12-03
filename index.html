@@ -617,7 +617,6 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 
       <div id="rates" class="rates">
         <button class="r3" data-score="2">😊 覚えた</button>
-        <button class="r1" data-score="1">🤔 うろ覚え</button>
         <button class="r1" data-score="0">😵 まだ</button>
       </div>
     </div>
@@ -1403,7 +1402,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261203-srs-01";
+const TOEIC_UI_RELEASE="20261203-srs-02";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
