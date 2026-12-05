@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: true
       - name: Apply approved review edits and validate
-        run: python3 scripts/restore_two_ratings_20261203.py
+        run: python3 scripts/remove_learned_17_20261206.py
       - name: Commit updated index.html
         run: |
           if git diff --quiet -- index.html && test -z "$(git status --porcelain -- ui-version.json)"; then
@@ -24,7 +24,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html ui-version.json
-          git commit -m "Restore two rating buttons"
+          git commit -m "Remove 17 learned cards"
           git push
 
 # Retry with exact spelling disambiguation.
