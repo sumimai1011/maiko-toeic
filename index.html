@@ -867,7 +867,8 @@ function deck(){
 }
 function saveProgress(){try{localStorage.setItem(PKEY,JSON.stringify(progress))}catch(e){}}
 function saveUsers(){try{localStorage.setItem(UKEY,JSON.stringify(userCards))}catch(e){}}
-function studyDeck(){return deck().filter(x=>x.type!=="POINT")}
+const learnedRemoved20261206=new Set(["adviseatodo", "beregardedas", "atalaterdate", "faculty", "inlightof", "ontheconditionthat", "legislation", "subordinate", "jeopardize", "setaside", "theatrical", "potentialsuccessor", "provision", "reservation", "lucrative", "expertise", "scrape"]);
+function studyDeck(){return deck().filter(x=>x.type!=="POINT"&&!learnedRemoved20261206.has(String(x.front).replace(/[\s~～]+/g,"").toLowerCase()))}
 function pointDeck(){return deck().filter(x=>x.type==="POINT")}
 function due(){return studyDeck().filter(x=>!x.next||x.next<=ymd(0))}
 
@@ -1402,7 +1403,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261203-srs-02";
+const TOEIC_UI_RELEASE="20261206-delete17-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
