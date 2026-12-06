@@ -1051,6 +1051,18 @@ let listMode="all";
 let queue=[];
 let index=0;
 let repeatedThisSession=new Set();
+let listReturn=null;
+function returnFromStudy(){
+ const restore=listReturn;
+ listReturn=null;
+ $("study").classList.remove("on");
+ $("home").classList.remove("off");
+ renderHome();
+ if(restore){
+   $("panel").classList.add("on");
+   requestAnimationFrame(()=>window.scrollTo(0,restore.y));
+ }
+}
 
 function renderHome(){
   const d=studyDeck(), dueN=due().length, todayCards=dailyQueue();
@@ -1091,7 +1103,11 @@ function renderList(){
    e.stopPropagation();
    if(viewingDeleted?changeDeleted(x,false):deleteCard(x))renderHome();
   };
-  r.onclick=()=>{if(!viewingDeleted){isDailySession=false;isExtraSession=false;startStudy([x]);}};
+  r.onclick=()=>{if(!viewingDeleted){
+   isDailySession=false;isExtraSession=false;
+   listReturn={y:window.scrollY};
+   startStudy([x]);
+ }};
  });
 }
 $("toggleDeleted").onclick=()=>{viewingDeleted=!viewingDeleted;renderList();};
@@ -1120,10 +1136,12 @@ function closePoints(){
 
 function startStudy(arr){
   queue=arr.slice();
+  if(isDailySession||isExtraSession)listReturn=null;
   index=0;
   repeatedThisSession=new Set();
   $("home").classList.add("off");
   $("study").classList.add("on");
+  window.scrollTo(0,0);
   showCard();
 }
 function fitFrontText(){
@@ -1238,9 +1256,7 @@ function finishOrNext(){
       saveExtraRecord(rec);
       isExtraSession=false;
     }
-    $("study").classList.remove("on");
-    $("home").classList.remove("off");
-    renderHome();
+    returnFromStudy();
   }else{
     showCard();
   }
@@ -1269,7 +1285,7 @@ $("start").onclick=()=>{
 document.querySelectorAll("[data-extra]").forEach(btn=>{
   btn.onclick=()=>startExtraStudy(Number(btn.dataset.extra));
 });
-$("back").onclick=()=>{isDailySession=false;isExtraSession=false;$("study").classList.remove("on");$("home").classList.remove("off");renderHome()};
+$("back").onclick=()=>{isDailySession=false;isExtraSession=false;returnFromStudy()};
 $("card").onclick=(e)=>{
   if(e.target.closest("[data-score]")) return;
   if(!$("card").classList.contains("reveal")){
@@ -1280,6 +1296,7 @@ $("card").onclick=(e)=>{
 
 document.querySelectorAll("[data-score]").forEach(btn=>btn.onclick=()=>{
   const x=queue[index];
+  if(!x||!$("card").classList.contains("reveal"))return;
   const old=stateFor(x.id);
   const score=Number(btn.dataset.score);
   const st={...old};
@@ -1506,13 +1523,14 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-personal-delete-03";
+const TOEIC_UI_RELEASE="20261206-study-navigation-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
   if(!response.ok)return;
   const info=await response.json();
   if(!info.version||info.version===TOEIC_UI_RELEASE)return;
+  if($("study").classList.contains("on"))return;
   // One attempted refresh per version per running page; avoid a reload loop
   // if the server/CDN has not yet finished publishing the HTML.
   if(sessionStorage.getItem("toeic_ui_refresh_attempt")===info.version)return;
