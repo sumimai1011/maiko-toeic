@@ -539,6 +539,13 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 /* Single remaining menu button: full width, centered on all screen sizes. */
 .menu{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;width:100%;margin-left:auto;margin-right:auto}
 .menu #showAll{grid-column:1/-1;width:100%;max-width:none;text-align:center;justify-self:center}
+/* Personal card removal controls */
+.quietDelete{border:0;background:transparent;color:var(--muted);font-size:12px;padding:8px;cursor:pointer}
+#toggleDeleted{display:block;margin:4px 0 4px auto}
+#list .row{display:flex;align-items:center;gap:8px}
+#list .row .rt{flex:1;min-width:0}
+#list .row .quietDelete{flex:none;min-width:44px;min-height:44px;color:#95616a}
+#deleteCurrent{min-height:36px;flex:none}
 </style>
 </head>
 <body>
@@ -586,6 +593,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 <section id="panel" class="panel">
   <div class="head"><h2 id="panelTitle">カード一覧</h2><div class="small" id="panelCount"></div></div>
   <input id="search" class="search" placeholder="単語・熟語を検索">
+  <button id="toggleDeleted" class="quietDelete" type="button">削除済みカード</button>
   <div id="list" class="list"></div>
 </section>
 </main>
@@ -606,7 +614,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </main>
 
 <main id="study" class="study">
-  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div></div>
+  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">削除</button></div>
   <div id="card" class="card">
     <h1 id="front" class="front"></h1>
     <div id="pron" class="pron"></div>
@@ -923,7 +931,22 @@ function deck(){
 function saveProgress(){try{localStorage.setItem(PKEY,JSON.stringify(progress))}catch(e){}}
 function saveUsers(){try{localStorage.setItem(UKEY,JSON.stringify(userCards))}catch(e){}}
 const learnedRemoved20261206=new Set(["adviseatodo", "beregardedas", "atalaterdate", "faculty", "inlightof", "ontheconditionthat", "legislation", "subordinate", "jeopardize", "setaside", "theatrical", "potentialsuccessor", "provision", "reservation", "lucrative", "expertise", "scrape"]);
-function studyDeck(){return deck().filter(x=>x.type!=="POINT"&&!learnedRemoved20261206.has(String(x.front).replace(/[\s~～]+/g,"").toLowerCase()))}
+const DELETED_KEY="toeic_personal_deleted_v1";
+let deletedCards=new Set();
+try{const saved=JSON.parse(localStorage.getItem(DELETED_KEY)||"[]");if(Array.isArray(saved))deletedCards=new Set(saved);}catch(e){}
+function cardKey(c){return String(c.id)+"|"+String(c.front)}
+function availableCards(){return deck().filter(x=>x.type!=="POINT"&&!learnedRemoved20261206.has(String(x.front).replace(/[\s~～]+/g,"").toLowerCase()))}
+function studyDeck(){return availableCards().filter(x=>!deletedCards.has(cardKey(x)))}
+function changeDeleted(c,remove){
+ const next=new Set(deletedCards);
+ if(remove)next.add(cardKey(c));else next.delete(cardKey(c));
+ try{localStorage.setItem(DELETED_KEY,JSON.stringify([...next]));}catch(e){alert("保存できませんでした。");return false;}
+ deletedCards=next;
+ return true;
+}
+function deleteCard(c){
+ return !!c&&confirm("「"+c.front+"」を学習対象から削除しますか？\n後から復元できます。")&&changeDeleted(c,true);
+}
 function pointDeck(){return deck().filter(x=>x.type==="POINT")}
 function due(){return studyDeck().filter(x=>!x.next||x.next<=ymd(0))}
 
@@ -1038,17 +1061,28 @@ function renderHome(){
   }
   if($("panel").classList.contains("on")) renderList();
 }
+let viewingDeleted=false;
 function renderList(){
-  const q=$("search").value.trim().toLowerCase();
-  let a=studyDeck().filter(x=>listMode==="all"||x.image).filter(x=>!q||(x.front+" "+x.meaning).toLowerCase().includes(q));
-  $("panelTitle").textContent=listMode==="image"?"語呂画像つき":"カード一覧";
-  $("panelCount").textContent=a.length+"件";
-  $("list").innerHTML=a.map(x=>{
-    const adjNote=["costly","lively","timely"].includes(x.front.toLowerCase()) ? "　※形容詞（副詞ではない）" : "";
-    return `<div class="row" data-id="${x.id}"><div class="rt"><div class="word">${esc(x.front)}</div><div class="meaning">${esc(x.meaning)}${adjNote}</div></div></div>`;
-  }).join("");
-  document.querySelectorAll(".row").forEach(r=>r.onclick=()=>{const x=studyDeck().find(z=>z.id===r.dataset.id);(isDailySession=false,isExtraSession=false,startStudy([x]))});
+ const q=$("search").value.trim().toLowerCase();
+ const source=viewingDeleted?availableCards().filter(x=>deletedCards.has(cardKey(x))):studyDeck();
+ const a=source.filter(x=>!q||(x.front+" "+x.meaning).toLowerCase().includes(q));
+ $("panelTitle").textContent=viewingDeleted?"削除済みカード":"カード一覧";
+ $("toggleDeleted").textContent=viewingDeleted?"カード一覧に戻る":"削除済みカード（"+availableCards().filter(x=>deletedCards.has(cardKey(x))).length+"枚）";
+ $("panelCount").textContent=a.length+"件";
+ $("list").innerHTML=a.map((x,i)=>{
+   const adjNote=["costly","lively","timely"].includes(x.front.toLowerCase())?"　※形容詞（副詞ではない）":"";
+   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word">'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑")+'</button></div>';
+ }).join("");
+ $("list").querySelectorAll("[data-card-index]").forEach(r=>{
+  const x=a[Number(r.dataset.cardIndex)];
+  r.querySelector("button").onclick=e=>{
+   e.stopPropagation();
+   if(viewingDeleted?changeDeleted(x,false):deleteCard(x))renderHome();
+  };
+  r.onclick=()=>{if(!viewingDeleted){isDailySession=false;isExtraSession=false;startStudy([x]);}};
+ });
 }
+$("toggleDeleted").onclick=()=>{viewingDeleted=!viewingDeleted;renderList();};
 
 const POINT_TOPICS=[{"id":"point-onepage","title":"POINT総まとめ","subtitle":"","html":"<div class=\"pointSection\"><h3>① 品詞</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">名詞</div><div class=\"value\">主語・目的語・補語</div></div><div class=\"pointRow2\"><div class=\"label\">形容詞</div><div class=\"value\">名詞を修飾</div></div><div class=\"pointRow2\"><div class=\"label\">副詞</div><div class=\"value\">動詞・形容詞・副詞・文全体を修飾</div></div><div class=\"pointRow2\"><div class=\"label\">前置詞</div><div class=\"value\">＋ 名詞 / 動名詞</div></div><div class=\"pointRow2\"><div class=\"label\">接続詞</div><div class=\"value\">＋ S + V</div></div><div class=\"pointRow2\"><div class=\"label\">名詞 / 動詞の同形語</div><div class=\"value\">increase / decrease / estimate / forecast / recruit / respect / order</div></div></div></div><div class=\"pointSection\"><h3>② 前置詞・接続詞・接続副詞</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">前置詞 ＋ 名詞</div><div class=\"value\">rather than / aside from / despite / in spite of / in the event of</div></div><div class=\"pointRow2\"><div class=\"label\">接続詞 ＋ S＋V</div><div class=\"value\">because / since / when / while / as / as long as / in the event that</div></div><div class=\"pointRow2\"><div class=\"label\">接続副詞</div><div class=\"value\">therefore / thus / consequently / nevertheless / meanwhile / namely</div></div><div class=\"pointRow2\"><div class=\"label\">副詞 thereby</div><div class=\"value\">それによって</div></div></div></div><div class=\"pointSection\"><h3>③ 動詞の形</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">使役</div><div class=\"value\">make / have / let ＋ 人 ＋ 原形</div></div><div class=\"pointRow2\"><div class=\"label\">help</div><div class=\"value\">help ＋ 人 ＋ (to) 原形</div></div><div class=\"pointRow2\"><div class=\"label\">have</div><div class=\"value\">have ＋ 物 ＋ 過去分詞</div></div><div class=\"pointRow2\"><div class=\"label\">未来の予定</div><div class=\"value\">be ＋ -ing</div></div></div></div><div class=\"pointSection\"><h3>④ 頻出ルール</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">省略</div><div class=\"value\">when / if 等の後で S＋be を省略できる場合あり</div></div><div class=\"pointRow2\"><div class=\"label\">倒置</div><div class=\"value\">nor ＋ 助動詞 ＋ 主語</div></div><div class=\"pointRow2\"><div class=\"label\">提案・要求のthat節</div><div class=\"value\">suggest / propose / require / demand ＋ that ＋ S ＋ 原形</div></div><div class=\"pointRow2\"><div class=\"label\">時・条件の副詞節</div><div class=\"value\">未来のことでも when / if の後は現在形</div></div></div></div><div class=\"pointSection\"><h3>⑤ 代名詞・可算 / 不可算</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">可算単数</div><div class=\"value\">each / every / either / neither / another</div></div><div class=\"pointRow2\"><div class=\"label\">可算複数</div><div class=\"value\">many / few / a few / several / both</div></div><div class=\"pointRow2\"><div class=\"label\">不可算</div><div class=\"value\">much / little / a little</div></div><div class=\"pointRow2\"><div class=\"label\">両方</div><div class=\"value\">all / most / some / any / enough</div></div><div class=\"pointRow2\"><div class=\"label\">ほとんどない</div><div class=\"value\">few（可算）/ little（不可算）</div></div><div class=\"pointRow2\"><div class=\"label\">少しある</div><div class=\"value\">a few（可算）/ a little（不可算）</div></div><div class=\"pointRow2\"><div class=\"label\">代名詞・単数扱い</div><div class=\"value\">someone / anyone / everyone / nobody / each / either / neither</div></div><div class=\"pointRow2\"><div class=\"label\">代名詞・複数扱い</div><div class=\"value\">both / many / few / several / others</div></div><div class=\"pointRow2\"><div class=\"label\">代名詞・文脈による</div><div class=\"value\">all / most / some / any / none</div></div><div class=\"pointRow2\"><div class=\"label\">the other</div><div class=\"value\">単数・複数の両方で使える</div></div></div></div><div class=\"pointSection\"><h3>⑥ 間違えやすいセット</h3><div class=\"pointRows\"><div class=\"pointRow2\"><div class=\"label\">until / by</div><div class=\"value\">～までずっと / ～までに（期限）</div></div><div class=\"pointRow2\"><div class=\"label\">自動詞 / 他動詞</div><div class=\"value\">go to / arrive at  ↔  discuss / attend</div></div><div class=\"pointRow2\"><div class=\"label\">as / as long as</div><div class=\"value\">～につれて / ～する限り</div></div><div class=\"pointRow2\"><div class=\"label\">be＋ing / will</div><div class=\"value\">決まった予定 / 意思・予測</div></div></div></div>"}];
 
@@ -1188,7 +1222,7 @@ function finishOrNext(){
     if(isExtraSession){
       const rec=extraRecord();
       // Count unique cards selected this extra session, ignoring same-session repeat reviews.
-      rec.extraCount=(rec.extraCount||0)+new Set(queue.map(x=>String(x.id)+"|"+String(x.front))).size;
+      rec.extraCount=(rec.extraCount||0)+new Set(queue.filter(x=>extraRecord().ids.includes(cardKey(x))&&!deletedCards.has(cardKey(x))).map(cardKey)).size;
       saveExtraRecord(rec);
       isExtraSession=false;
     }
@@ -1199,6 +1233,12 @@ function finishOrNext(){
     showCard();
   }
 }
+$("deleteCurrent").onclick=()=>{
+ const c=queue[index];
+ if(!deleteCard(c))return;
+ queue=queue.filter((x,i)=>i<=index||cardKey(x)!==cardKey(c));
+ finishOrNext();
+};
 function requeueOnce(card, distance=5){
   if(repeatedThisSession.has(card.id)) return;
   repeatedThisSession.add(card.id);
@@ -1273,7 +1313,7 @@ document.querySelectorAll("[data-score]").forEach(btn=>btn.onclick=()=>{
   finishOrNext();
 });
 
-$("showAll").onclick=()=>{listMode="all";$("panel").classList.add("on");renderList();$("panel").scrollIntoView({behavior:"smooth"})};
+$("showAll").onclick=()=>{viewingDeleted=false;listMode="all";$("panel").classList.add("on");renderList();$("panel").scrollIntoView({behavior:"smooth"})};
 
 $("pointBack").onclick=closePoints;
 $("pointDetailBack").onclick=()=>{$("pointDetail").classList.remove("on");$("pointPage").classList.add("on");renderPoints()};
@@ -1454,7 +1494,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-menu-center-01";
+const TOEIC_UI_RELEASE="20261206-personal-delete-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
