@@ -536,6 +536,9 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 #card .answer:not(:has(#memoimg:not([hidden]):not([style*="display: none"]):not([style*="display:none"])[src]:not([src=""]))) #example{margin-top:20px!important}
 #card #example:empty{margin-top:0!important}
 
+/* Single remaining menu button: full width, centered on all screen sizes. */
+.menu{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;width:100%;margin-left:auto;margin-right:auto}
+.menu #showAll{grid-column:1/-1;width:100%;max-width:none;text-align:center;justify-self:center}
 </style>
 </head>
 <body>
@@ -1451,7 +1454,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-point-cards-01";
+const TOEIC_UI_RELEASE="20261206-menu-center-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
