@@ -840,7 +840,28 @@ BASE.push(
 {"id":"note_20261203_35","type":"熟語","front":"decking work","meaning":"床工事、デッキ施工","example":"Decking work is scheduled for next week.","image":""},
 {"id":"note_20261203_36","type":"熟語","front":"excluding ～","meaning":"～を除いて","example":"The price is $100, excluding tax.","image":""},
 {"id":"note_20261203_37","type":"単語","front":"contraction","meaning":"短縮、収縮、縮小","example":"The report shows a contraction in demand.","image":""},
-{"id":"note_20261203_38","type":"熟語","front":"emergency responder","meaning":"緊急対応要員","example":"Emergency responders arrived at the scene.","image":""}
+{"id":"note_20261203_38","type":"熟語","front":"emergency responder","meaning":"緊急対応要員","example":"Emergency responders arrived at the scene.","image":""},
+{"id":"note_20261206_02","type":"文法","front":"avoid ～ing","meaning":"～することを避ける","example":"Avoid using personal devices during meetings.","image":"","reviewHighlights":["Avoid using"]},
+{"id":"note_20261206_03","type":"文法","front":"prevent A from ～ing","meaning":"Aが～するのを防ぐ","example":"The policy prevents employees from sharing confidential information.","image":"","reviewHighlights":["prevents","from sharing"]},
+{"id":"note_20261206_04","type":"単語","front":"curator","meaning":"学芸員","example":"The curator organized a new exhibition.","image":"","reviewHighlights":["curator"]},
+{"id":"note_20261206_05","type":"単語","front":"conceal","meaning":"隠す","example":"The company did not conceal the error.","image":"","reviewHighlights":["conceal"]},
+{"id":"note_20261206_06","type":"単語","front":"destruction","meaning":"破壊","example":"The storm caused the destruction of several buildings.","image":"","reviewHighlights":["destruction"]},
+{"id":"note_20261206_07","type":"単語","front":"purposely","meaning":"意図的に","example":"He purposely omitted the details from the report.","image":"","reviewHighlights":["purposely"]},
+{"id":"note_20261206_08","type":"文法","front":"the single ＋ 最上級","meaning":"最も～なものを一つに強調する（singleは最上級を強調）","example":"This is the single most important factor.","image":"","reviewHighlights":["the single most important"]},
+{"id":"note_20261206_09","type":"単語","front":"physics","meaning":"物理学","example":"She teaches physics at a university.","image":"","reviewHighlights":["physics"]},
+{"id":"note_20261206_10","type":"単語","front":"exotic","meaning":"異国の、珍しい","example":"The restaurant serves exotic dishes.","image":"","reviewHighlights":["exotic"]},
+{"id":"note_20261206_11","type":"文法","front":"advance to ～ / be promoted to ～","meaning":"～に昇進する（advance：自動詞、promote：他動詞なので受動態）","example":"She advanced to a senior position.\nHe was promoted to department manager.","image":"","reviewHighlights":["advanced to","was promoted to"]},
+{"id":"note_20261206_12","type":"単語","front":"display","meaning":"展示する／展示（動詞・名詞同形）","example":"The museum displays local artwork.\nThe display attracted many visitors.","image":"","reviewHighlights":["displays","display"]},
+{"id":"note_20261206_13","type":"熟語","front":"on a rotating two-year basis","meaning":"2年ごとの持ち回り制で（rotating・two-year：形容詞的修飾、basis：名詞）","example":"Members serve on a rotating two-year basis.","image":"","reviewHighlights":["on a rotating two-year basis"]},
+{"id":"note_20261206_14","type":"熟語","front":"pass legislation","meaning":"法律を可決する","example":"The government passed legislation to protect consumers.","image":"","reviewHighlights":["passed legislation"]},
+{"id":"note_20261206_15","type":"単語","front":"outlet","meaning":"販売店、コンセント","example":"The retailer opened a new outlet.\nPlug the device into an electrical outlet.","image":"","reviewHighlights":["outlet"]},
+{"id":"note_20261206_16","type":"熟語","front":"be out of production","meaning":"生産中止になっている","example":"This model is out of production.","image":"","reviewHighlights":["is out of production"]},
+{"id":"note_20261206_17","type":"熟語","front":"run into trouble","meaning":"困難にぶつかる","example":"The project ran into trouble last month.","image":"","reviewHighlights":["ran into trouble"]},
+{"id":"note_20261206_18","type":"熟語","front":"What is suggested about ～?","meaning":"～について何が示唆されていますか？（TOEICの推測問題）","example":"What is suggested about the new store?","image":"","reviewHighlights":["What is suggested about"]},
+{"id":"note_20261206_19","type":"熟語","front":"landline phone","meaning":"固定電話","example":"Please contact us on our landline phone.","image":"","reviewHighlights":["landline phone"]},
+{"id":"note_20261206_20","type":"熟語","front":"come to one's attention","meaning":"～の知るところとなる","example":"The issue came to the manager's attention.","image":"","reviewHighlights":["came to","attention"]},
+{"id":"note_20261206_21","type":"単語","front":"toddler","meaning":"歩き始めの幼児","example":"The center offers activities for toddlers.","image":"","reviewHighlights":["toddlers"]},
+{"id":"note_20261206_22","type":"単語","front":"turmoil","meaning":"騒動、混乱","example":"The sudden announcement caused turmoil in the market.","image":"","reviewHighlights":["turmoil"]}
 );;
 Object.assign(BASE.find(x=>x.id==="s167"),{meaning:"従う、適合する",example:"All products must conform to safety standards.",note:"※ conform to ～＝～に従う、～に適合する"});
 // Removed obsolete since/s361 startup override.
@@ -1403,7 +1424,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-delete17-01";
+const TOEIC_UI_RELEASE="20261206-vocab-02";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
@@ -1447,6 +1468,9 @@ renderHome();
  if(updated)saveProgress();
 })();
 
+renderHome();
+
+for(const [id,oldFront,fields] of [["note_20261126_evening_09", "接続詞 + S + be動詞", {"type": "文法", "front": "接続詞 ＋ S ＋ be の省略", "meaning": "主節と従属節の主語が同じ場合など、従属節の主語＋beを省略できる。頻出：although tired / while ～ing / when ～ing / if needed / when necessary", "example": "Although tired, she continued working.\nWhen necessary, contact the supervisor.", "reviewHighlights": ["Although tired", "When necessary"]}]]){const c=BASE.find(x=>x.id===id && (x.front===oldFront || x.front===fields.front)) || (BASE.filter(x=>x.id===id).length===1?BASE.find(x=>x.id===id):null);if(c)Object.assign(c,fields);}
 renderHome();
 </script>
 
