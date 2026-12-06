@@ -546,6 +546,11 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 #list .row .rt{flex:1;min-width:0}
 #list .row .quietDelete{flex:none;min-width:44px;min-height:44px;color:#95616a}
 #deleteCurrent{min-height:36px;flex:none}
+/* Compact centered menu and visible removal controls */
+.menu #showAll{width:76%!important;max-width:280px!important;min-width:0!important;justify-self:center!important}
+.studybar #deleteCurrent{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;color:#a44b60;background:#fff1f3;border:1px solid #efcdd5;border-radius:10px;font-size:12px;font-weight:700;min-height:36px;padding:6px 9px;white-space:nowrap;flex:0 0 auto}
+#list .row .quietDelete{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;background:#fff1f3;color:#a44b60;border:1px solid #efcdd5;border-radius:10px;font-size:12px;white-space:nowrap;padding:6px 8px}
+#toggleDeleted{color:#795e70;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -614,7 +619,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </main>
 
 <main id="study" class="study">
-  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">削除</button></div>
+  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">🗑 削除</button></div>
   <div id="card" class="card">
     <h1 id="front" class="front"></h1>
     <div id="pron" class="pron"></div>
@@ -1071,7 +1076,7 @@ function renderList(){
  $("panelCount").textContent=a.length+"件";
  $("list").innerHTML=a.map((x,i)=>{
    const adjNote=["costly","lively","timely"].includes(x.front.toLowerCase())?"　※形容詞（副詞ではない）":"";
-   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word">'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑")+'</button></div>';
+   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word">'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑 削除")+'</button></div>';
  }).join("");
  $("list").querySelectorAll("[data-card-index]").forEach(r=>{
   const x=a[Number(r.dataset.cardIndex)];
@@ -1494,7 +1499,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-personal-delete-01";
+const TOEIC_UI_RELEASE="20261206-personal-delete-02";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
