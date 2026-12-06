@@ -1106,7 +1106,7 @@ function renderList(){
   r.onclick=()=>{if(!viewingDeleted){
    isDailySession=false;isExtraSession=false;
    listReturn={y:window.scrollY};
-   startStudy([x]);
+   startStudy(a.slice(Number(r.dataset.cardIndex)));
  }};
  });
 }
@@ -1523,7 +1523,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-study-navigation-01";
+const TOEIC_UI_RELEASE="20261206-list-next-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
