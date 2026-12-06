@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: true
       - name: Apply approved review edits and validate
-        run: python3 scripts/add_notes_20261206.py
+        run: python3 scripts/fix_actual_answers_20261206.py
       - name: Commit updated index.html
         run: |
           if git diff --quiet -- index.html && test -z "$(git status --porcelain -- ui-version.json)"; then
@@ -24,7 +24,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html ui-version.json
-          git commit -m "Add December 6 vocabulary and grammar"
+          git commit -m "Fix actual daily answer tracking"
           git push
 
 # Retry with exact spelling disambiguation.
