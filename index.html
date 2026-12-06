@@ -901,7 +901,7 @@ const DAILY_TARGET=80;
 const DAILY_DONE_KEY="toeic_daily80_completed_v1";
 let isDailySession=false;
 let isExtraSession=false;
-const EXTRA_DONE_KEY="toeic_daily_extra_seen_v1";
+const EXTRA_DONE_KEY="toeic_daily_actual_answers_v2";
 // Records the cards scored in today's main and extra study, not a global mastery flag.
 function extraRecord(){
   try{
@@ -914,7 +914,7 @@ function saveExtraRecord(rec){
   try{localStorage.setItem(EXTRA_DONE_KEY,JSON.stringify(rec))}catch(e){}
 }
 function recordStudiedCard(card){
-  if(!isDailySession && !isExtraSession)return;
+  // All explicitly rated cards count, including individual review.
   const r=extraRecord();
   const key=String(card.id)+"|"+String(card.front);
   if(!r.ids.includes(key))r.ids.push(key);
@@ -936,7 +936,7 @@ function extraCandidates(){
     });
 }
 function startExtraStudy(size){
-  if(!dailyCompleted())return;
+  if(!dailyCompleted()&&dailyQueue().length!==0)return;
   if(![10,20,30,50].includes(size))return;
   const picked=extraCandidates().slice(0,size);
   if(!picked.length)return;
@@ -952,19 +952,20 @@ function completeDailySession(){
 }
 function dailyQueue(){
   const seen=new Set(extraRecord().ids);
-  const scheduled=due().filter(x=>!dailyCompleted()||!seen.has(String(x.id)+"|"+String(x.front))).sort((a,b)=>{
+  const scheduled=due().filter(x=>!seen.has(String(x.id)+"|"+String(x.front))).sort((a,b)=>{
     const av=a.level||0,bv=b.level||0;
     return av-bv || (a.next||"").localeCompare(b.next||"") || (b.lapses||b.miss||0)-(a.lapses||a.miss||0);
   });
   if(dailyCompleted())return scheduled;
-  const needed=Math.max(0,DAILY_TARGET-scheduled.length);
+  const answered=studyDeck().filter(x=>seen.has(String(x.id)+"|"+String(x.front))).length;
+  const needed=Math.max(0,DAILY_TARGET-answered-scheduled.length);
   if(!needed)return scheduled;
-  const selected=new Set(scheduled.map(x=>x.id));
+  const selected=new Set(scheduled.map(x=>String(x.id)+"|"+String(x.front)));
   // Less-mastered vocabulary and nearer review dates are introduced first.
   // Stable daily rotation prevents the same few cards always being selected.
   const day=ymd(0).split("-").join("");
   const offset=Number(day)%1009;
-  const supplemental=studyDeck().filter(x=>!selected.has(x.id))
+  const supplemental=studyDeck().filter(x=>!selected.has(String(x.id)+"|"+String(x.front))&&!seen.has(String(x.id)+"|"+String(x.front)))
    .sort((a,b)=>{
      const av=Number.isFinite(a.level)?a.level:0,bv=Number.isFinite(b.level)?b.level:0;
      if(av!==bv)return av-bv;
@@ -988,9 +989,9 @@ function renderHome(){
   $("registered").textContent=d.length;
   $("dueCount").textContent=todayCards.length;
   $("start").disabled=todayCards.length===0;
-  $("start").textContent=todayCards.length?"学習スタート（"+todayCards.length+"枚）":"今日の学習完了 🎉";
+  $("start").textContent=todayCards.length?"学習スタート（"+todayCards.length+"枚）":(extraCandidates().length?"今日の基本学習完了 🎉":"今日はすべて学習済み 🎉");
   const extraEl=$("extraStudy");
-  const finished=dailyCompleted();
+  const finished=dailyCompleted()||todayCards.length===0;
   extraEl.hidden=!finished;
   if(finished){
     const remaining=extraCandidates().length;
@@ -1176,12 +1177,6 @@ $("start").onclick=()=>{
   isDailySession=true;
   const cards=dailyQueue();
   if(cards.length){
-    // Prevent supplemental sessions later in the day from repeating these initial 80.
-    const rec=extraRecord();
-    const seen=new Set(rec.ids);
-    cards.forEach(x=>seen.add(String(x.id)+"|"+String(x.front)));
-    rec.ids=[...seen];
-    saveExtraRecord(rec);
     startStudy(cards);
   }else{isDailySession=false}
 };
@@ -1237,6 +1232,7 @@ document.querySelectorAll("[data-score]").forEach(btn=>btn.onclick=()=>{
     }
   }
 
+  st.lastAnsweredDate=ymd(0);
   progress[x.id]=st;
   saveProgress();
   recordStudiedCard(x);
@@ -1424,7 +1420,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-vocab-02";
+const TOEIC_UI_RELEASE="20261206-actual-answers-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
