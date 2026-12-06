@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: true
       - name: Apply approved review edits and validate
-        run: python3 scripts/fix_study_navigation_20261206.py
+        run: python3 scripts/fix_list_next_20261206.py
       - name: Commit updated index.html
         run: |
           if git diff --quiet -- index.html && test -z "$(git status --porcelain -- ui-version.json)"; then
@@ -24,7 +24,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html ui-version.json
-          git commit -m "Fix study navigation and list scroll"
+          git commit -m "Continue list study to next card"
           git push
 
 # Retry with exact spelling disambiguation.
