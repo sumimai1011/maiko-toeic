@@ -551,6 +551,13 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 .studybar #deleteCurrent{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;color:#a44b60;background:#fff1f3;border:1px solid #efcdd5;border-radius:10px;font-size:12px;font-weight:700;min-height:36px;padding:6px 9px;white-space:nowrap;flex:0 0 auto}
 #list .row .quietDelete{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;background:#fff1f3;color:#a44b60;border:1px solid #efcdd5;border-radius:10px;font-size:12px;white-space:nowrap;padding:6px 8px}
 #toggleDeleted{color:#795e70;text-decoration:underline}
+
+/* Mobile list overflow fix v3 */
+#panel,#list{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#list{grid-template-columns:minmax(0,1fr)!important}
+#list .row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+#list .row .rt,#list .row .word,#list .row .meaning{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#list .row .quietDelete{justify-self:end!important;max-width:100%!important;width:auto!important}
 </style>
 </head>
 <body>
@@ -1499,7 +1506,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261206-personal-delete-02";
+const TOEIC_UI_RELEASE="20261206-personal-delete-03";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
