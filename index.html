@@ -843,8 +843,6 @@ function renderHome(){
   if($("panel").classList.contains("on")) renderList();
 }
 let viewingDeleted=false;
-const recentUpdatedFronts=new Set(["increase","decrease","estimate","forecast","recruit","respect","order","display","therefore","thus","consequently","nevertheless","meanwhile","namely","while ～ing","when ～ing","although tired","if needed","when necessary","contribution","achievement","accomplishment"]);
-function isRecentCard(x){return /^(note_20261217_|split_20261215_)/.test(String(x.id))||recentUpdatedFronts.has(String(x.front).toLowerCase());}
 function renderList(){
  const q=$("search").value.trim().toLowerCase();
  const source=viewingDeleted?availableCards().filter(x=>deletedCards.has(cardKey(x))):studyDeck();
@@ -854,7 +852,7 @@ function renderList(){
  $("panelCount").textContent=a.length+"件";
  $("list").innerHTML=a.map((x,i)=>{
    const adjNote=["costly","lively","timely"].includes(x.front.toLowerCase())?"　※形容詞（副詞ではない）":"";
-   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word"'+(isRecentCard(x)?' style="color:#c62828"':'')+'>'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑 削除")+'</button></div>';
+   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word">'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑 削除")+'</button></div>';
  }).join("");
  $("list").querySelectorAll("[data-card-index]").forEach(r=>{
   const x=a[Number(r.dataset.cardIndex)];
@@ -957,7 +955,6 @@ function showCard(){
   $("n").textContent=index+1;
   $("nTotal").textContent=queue.length;
   $("front").textContent=x.front;
-  $("front").style.color=isRecentCard(x)?"#c62828":"";
   fitFrontText();
   $("pron").textContent=(x.type==="単語"&&PRON[x.id])?PRON[x.id]:"";
   const isAdjNote=["costly","lively","timely"].includes(x.front.toLowerCase());
@@ -1165,9 +1162,11 @@ function reviewMatchAt(text,term,start){
  return -1;
 }
 
+const december17ExampleFocus={"note_20261217_01":["maneuverable"],"note_20261217_02":["integrated"],"note_20261217_03":["Effective April 1"],"note_20261217_04":["rejuvenation"],"note_20261217_05":["way of working","way to work"],"note_20261217_06":["clerical duties"],"note_20261217_07":["afford to hire","affords a view"],"note_20261217_08":["entrants"],"note_20261217_09":["with all fields completed"],"note_20261217_10":["including taxes","taxes included"],"note_20261217_11":["awarded the contract"],"note_20261217_12":["deemed appropriate"],"note_20261217_13":["functions"],"note_20261217_14":["provided that"],"note_20261217_15":["Record numbers of"],"note_20261217_16":["fill orders"],"note_20261217_17":["Affix the label to the package"],"note_20261217_18":["favorable reviews"]};
 function reviewTerms(x, text){
+ if(text===x.example&&december17ExampleFocus[x.id])return december17ExampleFocus[x.id];
  const explicit=(x.reviewHighlights||[]).filter(Boolean);
- if(explicit.length)return explicit;
+ if(explicit.length&&explicit.some(t=>reviewMatchAt(text,t,0)>=0))return explicit;
  const front=(x.front||"").normalize("NFKC").toLowerCase();
  const tokens=front.match(/[a-z]+(?:[-'][a-z]+)*/g)||[];
  const ignore=new Set(["s","v","o","a","b","x","p","pp","ing","noun","verb","adj","adv","etc"]);
