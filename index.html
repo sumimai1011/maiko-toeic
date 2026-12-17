@@ -843,6 +843,8 @@ function renderHome(){
   if($("panel").classList.contains("on")) renderList();
 }
 let viewingDeleted=false;
+const recentUpdatedFronts=new Set(["increase","decrease","estimate","forecast","recruit","respect","order","display","therefore","thus","consequently","nevertheless","meanwhile","namely","while ～ing","when ～ing","although tired","if needed","when necessary","contribution","achievement","accomplishment"]);
+function isRecentCard(x){return /^(note_20261217_|split_20261215_)/.test(String(x.id))||recentUpdatedFronts.has(String(x.front).toLowerCase());}
 function renderList(){
  const q=$("search").value.trim().toLowerCase();
  const source=viewingDeleted?availableCards().filter(x=>deletedCards.has(cardKey(x))):studyDeck();
@@ -852,7 +854,7 @@ function renderList(){
  $("panelCount").textContent=a.length+"件";
  $("list").innerHTML=a.map((x,i)=>{
    const adjNote=["costly","lively","timely"].includes(x.front.toLowerCase())?"　※形容詞（副詞ではない）":"";
-   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word">'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑 削除")+'</button></div>';
+   return '<div class="row" data-card-index="'+i+'"><div class="rt"><div class="word"'+(isRecentCard(x)?' style="color:#c62828"':'')+'>'+esc(x.front)+'</div><div class="meaning">'+esc(x.meaning)+adjNote+'</div></div><button type="button" class="quietDelete" aria-label="'+(viewingDeleted?"復元":"削除")+'">'+(viewingDeleted?"復元":"🗑 削除")+'</button></div>';
  }).join("");
  $("list").querySelectorAll("[data-card-index]").forEach(r=>{
   const x=a[Number(r.dataset.cardIndex)];
@@ -955,6 +957,7 @@ function showCard(){
   $("n").textContent=index+1;
   $("nTotal").textContent=queue.length;
   $("front").textContent=x.front;
+  $("front").style.color=isRecentCard(x)?"#c62828":"";
   fitFrontText();
   $("pron").textContent=(x.type==="単語"&&PRON[x.id])?PRON[x.id]:"";
   const isAdjNote=["costly","lively","timely"].includes(x.front.toLowerCase());
