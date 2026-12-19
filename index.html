@@ -559,6 +559,9 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 #list .row .rt,#list .row .word,#list .row .meaning{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
 #list .row .quietDelete{justify-self:end!important;max-width:100%!important;width:auto!important}
 </style>
+<style>
+#examGuide{display:none}#examGuide.on{display:block}#examGuide .eg-top{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:12px}#examGuide h1{font-size:21px;margin:0}#examGuide .eg-box{background:#fff;border-radius:18px;padding:15px;margin:10px 0;border:1px solid #e8e4ea;border-left:5px solid var(--accent,#5168ad)}#examGuide h2{font-size:16px;color:var(--accent,#5168ad);margin:0 0 8px}#examGuide p,#examGuide li{font-size:15px;line-height:1.75;margin:4px 0}#examGuide ul{padding-left:1.2em;margin:0}#examGuide .eg-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#examGuide .eg-times.three{grid-template-columns:repeat(3,minmax(0,1fr))}#examGuide .eg-time{border-radius:12px;background:var(--tint);color:var(--tone);text-align:center;padding:12px 3px;font-weight:800;font-size:13px}#examGuide .eg-time b{display:block;font-size:26px;line-height:1.4}#examGuide .eg-bar{display:flex;height:10px;border-radius:8px;overflow:hidden;margin:12px 0 0;gap:2px}#examGuide strong{color:#b32e48} .menu #examGuideOpen{grid-column:1/-1;width:76%!important;max-width:280px!important;justify-self:center!important;background:#e9e5ff;color:#5543a6}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -600,6 +603,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </div>
 <div class="menu">
   <button id="showAll" class="m1">カード一覧</button>
+  <button id="examGuideOpen" type="button">受験ポイント</button>
   
 </div>
 <section id="panel" class="panel">
@@ -610,6 +614,22 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </section>
 </main>
 
+
+<main id="examGuide" aria-labelledby="examGuideTitle">
+<div class="eg-top"><button type="button" class="back" id="examGuideBack">← 戻る</button><h1 id="examGuideTitle">TOEIC 受験ポイント</h1></div>
+<section class="eg-box" style="--accent:#365c9d"><h2>試験時間</h2><div class="eg-times"><div class="eg-time" style="--tint:#e6efff;--tone:#365c9d">Listening<b>45分</b></div><div class="eg-time" style="--tint:#e5f4ec;--tone:#246b4c">Reading<b>75分</b></div></div></section>
+<section class="eg-box" style="--accent:#a35c15"><h2>Reading 時間配分</h2><div class="eg-times three"><div class="eg-time" style="--tint:#fff0d9;--tone:#9a5414">Part 5<b>10分</b></div><div class="eg-time" style="--tint:#f0e9ff;--tone:#6545a1">Part 6<b>8分</b></div><div class="eg-time" style="--tint:#e5f4ec;--tone:#246b4c">Part 7<b>57分</b></div></div><div class="eg-bar" aria-hidden="true"><span style="flex:10;background:#df9c49"></span><span style="flex:8;background:#9878d4"></span><span style="flex:57;background:#4b9c75"></span></div></section>
+<section class="eg-box" style="--accent:#365c9d"><h2>Part 1｜写真描写問題</h2><ul><li>写真をしっかり見ておく。(位置・動作・人・物)</li></ul></section>
+<section class="eg-box" style="--accent:#6545a1"><h2>Part 2｜応答問題</h2><ul><li><strong>最初の1語を死守する（5W1H）。</strong></li><li>英語の質問や発言を聞き、適切な受け答えを3つの中から選ぶ</li></ul></section>
+<section class="eg-box" style="--accent:#365c9d"><h2>Part 3・4｜会話・説明文問題</h2><ul><li>設問を先読みする</li><li>音声が流れたら目を閉じて、イメージしながら脳内要約する。</li><li><strong>一気に3問解く → すぐに次の先読み。</strong></li></ul></section>
+<section class="eg-box" style="--accent:#a35c15"><h2>Part 5｜短文穴埋め問題</h2><p>① 品詞問題<br>② 文法問題（時制・不定詞・関係代名詞など）<br>③ 語彙問題</p></section>
+<section class="eg-box" style="--accent:#6545a1"><h2 style="margin-bottom:0">Part 6｜長文穴埋め問題</h2></section>
+<section class="eg-box" style="--accent:#246b4c"><h2>Part 7｜読解問題</h2><ul><li><strong>設問は先読みせず、文章をしっかり読んでから回答する。</strong></li></ul></section>
+<section class="eg-box" style="--accent:#b32e48;background:#fff0f2"><h2>本番当日の注意事項</h2><p>後ろの席になったら、前方の席への移動する（Listening対策）。</p></section>
+</main>
+<script>
+(function(){const home=document.getElementById('home'),guide=document.getElementById('examGuide');let y=0;document.getElementById('examGuideOpen').addEventListener('click',function(){y=window.scrollY;home.classList.add('off');guide.classList.add('on');window.scrollTo(0,0)});document.getElementById('examGuideBack').addEventListener('click',function(){guide.classList.remove('on');home.classList.remove('off');window.scrollTo(0,y)});})();
+</script>
 
 <main id="pointPage" class="pointPage">
   <div class="pageTop"><button id="pointBack" class="back">← 戻る</button><div><h1 class="pageTitle">POINT</h1></div></div>
