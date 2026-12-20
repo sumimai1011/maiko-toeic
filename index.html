@@ -646,7 +646,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </main>
 
 <main id="study" class="study">
-  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">🗑 削除</button></div>
+  <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="editCurrent" class="back" type="button" style="font-size:13px;color:var(--purple);padding:6px 9px">✎ 編集</button><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">🗑 削除</button></div>
   <div id="card" class="card">
     <h1 id="front" class="front"></h1>
     <div id="pron" class="pron"></div>
@@ -667,6 +667,17 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 </main>
 </div>
 
+<div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+<form id="editForm" class="sheet" style="max-height:85dvh;overflow:auto">
+<h3 id="editTitle">カードを編集</h3>
+<label for="editFront">英単語・熟語</label><input id="editFront" required>
+<label for="editMeaning">日本語訳</label><textarea id="editMeaning" required rows="3"></textarea>
+<label for="editNote">品詞・補足説明</label><textarea id="editNote" rows="3"></textarea>
+<label for="editExample">例文</label><textarea id="editExample" rows="4" style="color:#c52232"></textarea>
+<div class="buttons"><button type="button" id="editCancel" class="cancel">キャンセル</button><button type="submit" class="save">保存する</button></div>
+<div class="note">編集内容はこの端末に保存されます。</div>
+</form></div>
+<style>#editForm textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 11px;resize:vertical}#editModal{z-index:20}#example{color:#c52232!important}</style>
 <div id="modal" class="modal" style="display:none!important">
 <div class="sheet">
   <h3>カードを追加</h3>
@@ -714,9 +725,17 @@ function stateFor(id){
   const next=(s.mastered&&!s.next)?ymd(90):s.next;
   return {...s,level,next};
 }
+const EDIT_KEY="toeic_personal_edits_v1";
+let personalEdits={};
+try{personalEdits=JSON.parse(localStorage.getItem(EDIT_KEY)||"{}")||{}}catch(e){}
+function editedCard(x){
+ const originalKey=cardKey(x);
+ const patch=personalEdits[originalKey];
+ return {...x,...stateFor(x.id),...(patch||{}),originalKey,originalFront:x.front};
+}
 function deck(){
-  const built=BASE.map(x=>({...x,...stateFor(x.id)}));
-  const user=userCards.map(x=>({...x,...stateFor(x.id)}));
+  const built=BASE.map(editedCard);
+  const user=userCards.map(editedCard);
   return built.concat(user);
 }
 function saveProgress(){try{localStorage.setItem(PKEY,JSON.stringify(progress))}catch(e){}}
@@ -725,8 +744,8 @@ const learnedRemoved20261206=new Set(["adviseatodo", "beregardedas", "atalaterda
 const DELETED_KEY="toeic_personal_deleted_v1";
 let deletedCards=new Set();
 try{const saved=JSON.parse(localStorage.getItem(DELETED_KEY)||"[]");if(Array.isArray(saved))deletedCards=new Set(saved);}catch(e){}
-function cardKey(c){return String(c.id)+"|"+String(c.front)}
-function availableCards(){return deck().filter(x=>x.type!=="POINT"&&!learnedRemoved20261206.has(String(x.front).replace(/[\s~～]+/g,"").toLowerCase()))}
+function cardKey(c){return c.originalKey||String(c.id)+"|"+String(c.front)}
+function availableCards(){return deck().filter(x=>x.type!=="POINT"&&!learnedRemoved20261206.has(String(x.originalFront||x.front).replace(/[\s~～]+/g,"").toLowerCase()))}
 function studyDeck(){return availableCards().filter(x=>!deletedCards.has(cardKey(x)))}
 function changeDeleted(c,remove){
  const next=new Set(deletedCards);
@@ -764,13 +783,13 @@ function saveExtraRecord(rec){
 function recordStudiedCard(card){
   // All explicitly rated cards count, including individual review.
   const r=extraRecord();
-  const key=String(card.id)+"|"+String(card.front);
+  const key=cardKey(card);
   if(!r.ids.includes(key))r.ids.push(key);
   saveExtraRecord(r);
 }
 function extraCandidates(){
   const seen=new Set(extraRecord().ids);
-  return studyDeck().filter(x=>!seen.has(String(x.id)+"|"+String(x.front)))
+  return studyDeck().filter(x=>!seen.has(cardKey(x)))
     .sort((a,b)=>{
       // Review items that are due or less mastered first.
       const ap=a.next||"",bp=b.next||"";
@@ -800,20 +819,20 @@ function completeDailySession(){
 }
 function dailyQueue(){
   const seen=new Set(extraRecord().ids);
-  const scheduled=due().filter(x=>!seen.has(String(x.id)+"|"+String(x.front))).sort((a,b)=>{
+  const scheduled=due().filter(x=>!seen.has(cardKey(x))).sort((a,b)=>{
     const av=a.level||0,bv=b.level||0;
     return av-bv || (a.next||"").localeCompare(b.next||"") || (b.lapses||b.miss||0)-(a.lapses||a.miss||0);
   });
   if(dailyCompleted())return scheduled;
-  const answered=studyDeck().filter(x=>seen.has(String(x.id)+"|"+String(x.front))).length;
+  const answered=studyDeck().filter(x=>seen.has(cardKey(x))).length;
   const needed=Math.max(0,DAILY_TARGET-answered-scheduled.length);
   if(!needed)return scheduled;
-  const selected=new Set(scheduled.map(x=>String(x.id)+"|"+String(x.front)));
+  const selected=new Set(scheduled.map(x=>cardKey(x)));
   // Less-mastered vocabulary and nearer review dates are introduced first.
   // Stable daily rotation prevents the same few cards always being selected.
   const day=ymd(0).split("-").join("");
   const offset=Number(day)%1009;
-  const supplemental=studyDeck().filter(x=>!selected.has(String(x.id)+"|"+String(x.front))&&!seen.has(String(x.id)+"|"+String(x.front)))
+  const supplemental=studyDeck().filter(x=>!selected.has(cardKey(x))&&!seen.has(cardKey(x)))
    .sort((a,b)=>{
      const av=Number.isFinite(a.level)?a.level:0,bv=Number.isFinite(b.level)?b.level:0;
      if(av!==bv)return av-bv;
@@ -978,7 +997,7 @@ function showCard(){
   $("nTotal").textContent=queue.length;
   $("front").textContent=x.front;
   fitFrontText();
-  $("pron").textContent=(x.type==="単語"&&PRON[x.id])?PRON[x.id]:"";
+  $("pron").textContent=(x.type==="単語"&&x.front===(x.originalFront||x.front)&&PRON[x.id])?PRON[x.id]:"";
   const isAdjNote=["costly","lively","timely"].includes(x.front.toLowerCase());
   const noteText=x.note || (isAdjNote ? "※形容詞（副詞ではない）" : "");
   const meaningFocus=x.front==="When using this device, be careful."?["S＋be動詞を省略できる。"]:x.front==="cause delays"?["cause ＋ 名詞"]:x.front==="how quickly the team responded"?["how ＋ 形容詞／副詞 ＋ S ＋ V"]:[];
@@ -1024,6 +1043,30 @@ function showCard(){
   $("card").classList.remove("reveal");
   $("rates").classList.remove("on");
 }
+$("editCurrent").onclick=()=>{
+ const x=queue[index];if(!x)return;
+ for(const [field,id] of [["front","editFront"],["meaning","editMeaning"],["note","editNote"],["example","editExample"]])$(id).value=x[field]||"";
+ $("editModal").classList.add("on");
+};
+$("editCancel").onclick=()=>$("editModal").classList.remove("on");
+$("editForm").onsubmit=e=>{
+ e.preventDefault();
+ const x=queue[index];if(!x)return;
+ const key=cardKey(x), patch={...(personalEdits[key]||{})};
+ for(const [field,id] of [["front","editFront"],["meaning","editMeaning"],["note","editNote"],["example","editExample"]]){
+  const value=$(id).value.trim();
+  if((field==="front"||field==="meaning")&&!value){alert("英語と日本語訳を入力してください。");return;}
+  if(value!==String(x[field]||""))patch[field]=value;
+ }
+ const next={...personalEdits,[key]:patch};
+ try{localStorage.setItem(EDIT_KEY,JSON.stringify(next));}catch(e){alert("保存できませんでした。");return;}
+ personalEdits=next;
+ const revealed=$("card").classList.contains("reveal");
+ queue=queue.map(c=>cardKey(c)===key?{...c,...patch}:c);
+ $("editModal").classList.remove("on");
+ showCard();
+ if(revealed){$("card").classList.add("reveal");$("rates").classList.add("on");}
+};
 function finishOrNext(){
   index++;
   if(index>=queue.length){
@@ -1304,7 +1347,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261219-notes-02";
+const TOEIC_UI_RELEASE="20261220-edit-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
