@@ -673,11 +673,11 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 <label for="editFront">英単語・熟語</label><input id="editFront" required>
 <label for="editMeaning">日本語訳</label><textarea id="editMeaning" required rows="3"></textarea>
 <label for="editNote">品詞・補足説明</label><textarea id="editNote" rows="3"></textarea>
-<label for="editExample">例文</label><textarea id="editExample" rows="4" style="color:#c52232"></textarea>
+<label for="editExample">例文</label><textarea id="editExample" rows="4"></textarea>
 <div class="buttons"><button type="button" id="editCancel" class="cancel">キャンセル</button><button type="submit" class="save">保存する</button></div>
 <div class="note">編集内容はこの端末に保存されます。</div>
 </form></div>
-<style>#editForm textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 11px;resize:vertical}#editModal{z-index:20}#example{color:#c52232!important}</style>
+<style>#editForm textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 11px;resize:vertical}#editModal{z-index:20}</style>
 <div id="modal" class="modal" style="display:none!important">
 <div class="sheet">
   <h3>カードを追加</h3>
@@ -1347,7 +1347,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261220-edit-01";
+const TOEIC_UI_RELEASE="20261220-edit-02";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
