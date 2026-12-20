@@ -649,7 +649,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
   <div class="studybar"><button id="back" class="back">← 戻る</button><div class="small"><span id="n">1</span> / <span id="nTotal">1</span></div><button id="editCurrent" class="back" type="button" style="font-size:13px;color:var(--purple);padding:6px 9px">✎ 編集</button><button id="deleteCurrent" class="quietDelete" type="button" aria-label="このカードを削除">🗑 削除</button></div>
   <div id="card" class="card">
     <h1 id="front" class="front"></h1>
-    <div id="pron" class="pron"></div>
+    <div class="pron" aria-hidden="true" style="min-height:0;padding-top:0"></div>
     
     <div class="answerRow">
       <div class="answer">
@@ -704,7 +704,7 @@ button{min-height:48px;-webkit-tap-highlight-color:transparent}
 <script src="data/cards/dec19-002.js?v=20261220-notes-01"></script>
 <script>
 const BASE=globalThis.TOEIC_CARD_DATA.base.slice();
-const PRON={"s0":"/rˈɛsʌlˌutli/","s1":"/sˈʌplʌmʌnt/","s2":"/ˌɪnˈɔɡɝʌl/","s3":"/ɛntˈeɪl/","s4":"/prɪlˈɪmʌnˌɛri/","s5":"/ʌdˈɑpt/","s6":"/ʌdˈæpt/","s7":"/rˌɛprɪzˈɛnt/","s8":"/ˌɪmpˈɛrʌtɪv/","s11":"/prˈæktʌsʌz/","s104":"/dɪlˈɪbɝʌt/","s105":"/ɪksklˈusɪv/","s106":"/kˈændɪdli/","s107":"/ˌɪnstrʌmˈɛntʌl/","s108":"/prɛstˈɪdʒʌs/","s109":"/ˈaʊtlˌaɪn/","s110":"/fˈæktʃuʌl/","s111":"/ʌkˈɔrdɪŋli/","s112":"/ɑrtˈɪriʌl/","s113":"/ʌlˈiviˌeɪt/","s114":"/ɪksˈɛpʃʌnʌl/","s115":"/ˌɛkstrʌˈɔrdʌnˌɛri/","s116":"/rɪspˈɛktɪd/","s117":"/ʌtˈɛst/","s118":"/mjunˈɪsʌpʌl/","s119":"/ˌɪnsˈʌltɪŋ/","s120":"/mjˈutʃuʌl/","s121":"/ʃˈɛltɝ/","s122":"/kʌnsˈɛkjʌtɪv/","s123":"/kˈɑstli/","s124":"/lˈaɪvli/","s125":"/tˈaɪmli/","s126":"/prʌvˈɪʒʌn/","s127":"/rˌɛzɝvˈeɪʃʌn/","s128":"/kwˈɑlʌti/","s129":"/ˌɛkspoʊnˈɛnʃʌli/","s130":"/bˈoʊlstɝ/","s131":"/prˈɪvlʌdʒ/","s132":"/ʌsˈum/","s133":"/ˈɪnpˌʊt/","s134":"/ˌɪnfˈɝ/","s135":"/rɪtˈeɪn/","s136":"/bˌɛnʌfˈɪʃiˌɛri/","s137":"/ɪstˈæblɪʃt/","s138":"/ˈɪnstʌtˌut/","s139":"/rʌkrˈut/","s140":"/rɪspˈɑndʌnt/","s141":"/ˈædʌkwʌt/","s142":"/bˈɝdʌn/","s143":"/ˈɑptʌmʌl/","s144":"/ˌɪntrˈiɡɪŋ/","s145":"/ˌɪmplʌkˈeɪʃʌn/","s146":"/swˈɪftli/","s147":"/kʌnsˈɝv/","s148":"/wɪθhˈoʊld/","s149":"/kʌmpˈoʊnʌnt/","s150":"/prˌɑfɪtʌbˈɪlɪti/","s151":"/ɪɡzˈɛmplɝi/","s152":"/ʌkˈɑmʌdˌeɪt/","s153":"/fˈaɪl/","s154":"/prɪvˈɛntɪv/","s155":"/tjuˈɪʃʌn/","s156":"/ˈɪmplʌmʌnt/","s157":"/kˈaʊntlʌs/","s158":"/hˈaʊshˌoʊld/","s159":"/dɪpˈɛndʌbʌl/","s160":"/lˈukrʌtɪv/","s161":"/sˈɔrs/","s162":"/sʌksˈɛsɝ/","s163":"/skrˈeɪp/","s165":"/ɛnklˈoʊzd/","s166":"/ʌkwˈaɪɝ/","s167":"/kʌnfˈɔrm/","s168":"/ɪkstˈɛnsɪv/","s169":"/prˈɑmʌsɪŋ/","s170":"/ˌɛkspɝtˈiz/","s171":"/ˌaʊtstˈændɪŋ/","s172":"/ʌfˈɔrd/","s173":"/ˌɛnlˈɪst/","s174":"/ʌkwˈeɪnt/","s176":"/rɪzˈɝv/","s177":"/fˈild/","s178":"/sʌbdʒˈɛkt/","s179":"/sʌbdʒˈɛktɪv/","s180":"/ˈɑbdʒɛkt/","s181":"/ʌbdʒˈɛktɪv/","s182":"/ʌbdʒˈɛkʃʌn/","s183":"/mjˈʊrʌl/","s184":"/dˈuz/","s185":"/ˌɪnsʌlˈeɪʃʌn/","s186":"/ˈɑnɝ/","s187":"/ˌɪnvˈaɪt/","s188":"/prɑfˈɪʃʌnt/","s189":"/dˈɛdʌkeɪtʌd/","s190":"/ˌɪndˈɪkʌtɪv/","s191":"/ˈætrʌbjˌut/","s192":"/pˈoʊz/","s193":"/prˈɛzʌnt/","s194":"/stˈɛlɝ/","s197":"/kˈɔrdʒʌli/","s200":"/ʌkwˈaɪɝ/","s201":"/ʌkwˈaɪɝ/","s202":"/pˈɑthˌoʊl/"};
+
 BASE.push(...globalThis.TOEIC_CARD_DATA.extra
 );;
 Object.assign(BASE.find(x=>x.id==="s167"),{meaning:"従う、適合する",example:"All products must conform to safety standards.",note:"※ conform to ～＝～に従う、～に適合する"});
@@ -997,7 +997,7 @@ function showCard(){
   $("nTotal").textContent=queue.length;
   $("front").textContent=x.front;
   fitFrontText();
-  $("pron").textContent=(x.type==="単語"&&x.front===(x.originalFront||x.front)&&PRON[x.id])?PRON[x.id]:"";
+
   const isAdjNote=["costly","lively","timely"].includes(x.front.toLowerCase());
   const noteText=x.note || (isAdjNote ? "※形容詞（副詞ではない）" : "");
   const meaningFocus=x.front==="When using this device, be careful."?["S＋be動詞を省略できる。"]:x.front==="cause delays"?["cause ＋ 名詞"]:x.front==="how quickly the team responded"?["how ＋ 形容詞／副詞 ＋ S ＋ V"]:[];
@@ -1347,7 +1347,7 @@ function fitToeicStudyCard(){
 
 
 
-const TOEIC_UI_RELEASE="20261220-no-images-01";
+const TOEIC_UI_RELEASE="20261220-no-pron-01";
 async function checkToeicUiRelease(){
  try{
   const response=await fetch(new URL("ui-version.json",location.href),{cache:"no-store"});
